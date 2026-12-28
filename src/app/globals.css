@@ -1,28 +1,74 @@
 @import "tailwindcss";
-@plugin "daisyui";
-
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@plugin "daisyui" {
+  themes: booknook --default;
 }
 
+/* Custom BookNook DaisyUI theme */
+@plugin "daisyui/theme" {
+  name: "booknook";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  /* base-100 is used by DaisyUI cards; base-200 is the page background */
+  --color-base-100: #ffffff;
+  --color-base-200: #faf7f0;
+  --color-base-300: #e8e1d5;
+  --color-base-content: #202b25;
+
+  --color-primary: #24483d;
+  --color-primary-content: #faf7f0;
+
+  --color-secondary: #d4a373;
+  --color-secondary-content: #202b25;
+
+  --color-accent: #d4a373;
+  --color-accent-content: #202b25;
+
+  --color-neutral: #202b25;
+  --color-neutral-content: #faf7f0;
+
+  --color-info: #5b8fb9;
+  --color-info-content: #f7fbff;
+  --color-success: #4f8a6b;
+  --color-success-content: #f6fbf8;
+  --color-warning: #d9a441;
+  --color-warning-content: #2a2110;
+  --color-error: #c9685a;
+  --color-error-content: #fff8f7;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* Extra color and font utilities used across the app */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: #faf7f0;
+  --color-card: #ffffff;
+  --color-muted: #6b7280;
+  --font-heading: var(--font-playfair-display);
+  --font-body: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: #faf7f0;
+    color: #202b25;
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-playfair-display), ui-serif, Georgia, serif;
+  }
 }
