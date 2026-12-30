@@ -1,7 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import { getSafeCallbackUrl } from "@/lib/callback-url";
 
 /**
@@ -11,6 +11,7 @@ import { getSafeCallbackUrl } from "@/lib/callback-url";
  */
 export async function requireAuth(callbackPath: string) {
   const requestHeaders = await headers();
+  const auth = await getAuth();
 
   // disableCookieCache forces a real session lookup instead of trusting a cached cookie,
   // so expired or revoked sessions cannot access private pages.

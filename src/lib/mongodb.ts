@@ -1,6 +1,6 @@
 import "server-only";
 import dns from "node:dns";
-import { MongoClient, type Db } from "mongodb";
+import { MongoClient } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
 const dbName = process.env.DB_NAME;
@@ -25,42 +25,32 @@ if (process.env.NODE_ENV !== "production") {
   dns.promises.setServers(["8.8.8.8", "8.8.4.4"]);
 }
 
-type MongoCache = {
-  client: MongoClient;
-  clientPromise: Promise<MongoClient>;
+// One pool per warm runtime, shared across route bundles and development reloads.
+// Cache the pending attempt too, so concurrent cold requests wait for the same pool.
+const runtime = globalThis as typeof globalThis & {
+  bookNookMongo?: Promise<MongoClient>;
 };
 
-const globalForMongo = global as typeof global & {
-  mongoCache?: MongoCache;
-};
+export function getMongoClient(): Promise<MongoClient> {
+  if (runtime.bookNookMongo) return runtime.bookNookMongo;
 
-function createMongoCache(): MongoCache {
   const client = new MongoClient(mongoUri);
-  const clientPromise = client.connect();
+  function invalidate() {
+    // Late events from a failed attempt must never evict its replacement.
+    if (runtime.bookNookMongo === pending) delete runtime.bookNookMongo;
+  }
 
-  // Handle connection failures so a rejected promise is never left unhandled
-  // or stuck in the cache. Callers awaiting clientPromise still get the error.
-  clientPromise.catch(() => {
-    if (globalForMongo.mongoCache?.client === client) {
-      globalForMongo.mongoCache = undefined;
-    }
-    void client.close().catch(() => {});
+  client.once("topologyClosed", invalidate);
+  const pending = client.connect().catch(async () => {
+    invalidate();
+    // Only dispose of a failed initialization. Healthy pools live across requests.
+    await client.close().catch(() => {});
+    throw new Error("Unable to connect to the authentication database.");
   });
-
-  return { client, clientPromise };
+  runtime.bookNookMongo = pending;
+  return pending;
 }
 
-// Reuse the same client and connection promise across hot reloads in development
-const cache =
-  process.env.NODE_ENV !== "production"
-    ? (globalForMongo.mongoCache ??= createMongoCache())
-    : createMongoCache();
-
-export const client = cache.client;
-export const clientPromise = cache.clientPromise;
-export const db = client.db(mongoDbName);
-
-export async function getDb(): Promise<Db> {
-  await clientPromise;
-  return db;
+export function authDatabase(client: MongoClient) {
+  return client.db(mongoDbName);
 }

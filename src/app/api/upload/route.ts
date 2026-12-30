@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 
 function failure(message: string, status: number) {
   return Response.json({ message }, { status });
@@ -8,9 +8,12 @@ export async function POST(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin) {
     return failure("Invalid upload origin.", 403);
   }
+  const auth = await getAuth().catch(() => null);
+  if (!auth) return failure("Authentication is temporarily unavailable.", 503);
   const session = await auth.api.getSession({
     headers: request.headers, query: { disableCookieCache: true },
-  });
+  }).catch(() => undefined);
+  if (session === undefined) return failure("Unable to verify your session.", 503);
   if (!session?.user) return failure("Please log in to upload a cover.", 401);
 
   const length = Number(request.headers.get("content-length"));
