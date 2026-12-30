@@ -114,6 +114,7 @@ export default function RegisterForm() {
   const [formError, setFormError] = useState<string>("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   function handleChange(field: keyof FormValues, value: string) {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -126,9 +127,38 @@ export default function RegisterForm() {
     });
   }
 
+  async function handleGoogleSignUp() {
+    if (isLoading || isGoogleLoading) return;
+
+    setFormError("");
+    setIsGoogleLoading(true);
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        // For Google registration, send the user to Home after successful auth.
+        callbackURL: "/",
+        errorCallbackURL: "/register",
+      });
+
+      // BetterAuth usually redirects to Google. If it returns an error instead,
+      // show it and let the user try again.
+      if (error) {
+        const message = error.message || "Google registration failed. Please try again.";
+        setFormError(message);
+        toast.error(message);
+        setIsGoogleLoading(false);
+      }
+    } catch {
+      const message = "Google registration failed. Please check your internet connection and try again.";
+      setFormError(message);
+      toast.error(message);
+      setIsGoogleLoading(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isLoading) return;
+    if (isLoading || isGoogleLoading) return;
 
     setFormError("");
     const validationErrors = validateForm(formData);
@@ -211,7 +241,7 @@ export default function RegisterForm() {
               value={formData.name}
               onChange={(e) => handleChange("name", e.target.value)}
               required
-              disabled={isLoading}
+              disabled={isLoading || isGoogleLoading}
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "register-name-error" : undefined}
             />
@@ -238,7 +268,7 @@ export default function RegisterForm() {
               value={formData.email}
               onChange={(e) => handleChange("email", e.target.value)}
               required
-              disabled={isLoading}
+              disabled={isLoading || isGoogleLoading}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? "register-email-error" : undefined}
             />
@@ -264,7 +294,7 @@ export default function RegisterForm() {
               value={formData.photoUrl}
               onChange={(e) => handleChange("photoUrl", e.target.value)}
               required
-              disabled={isLoading}
+              disabled={isLoading || isGoogleLoading}
               aria-invalid={Boolean(errors.photoUrl)}
               aria-describedby={errors.photoUrl ? "register-photo-error" : undefined}
             />
@@ -293,7 +323,7 @@ export default function RegisterForm() {
               value={formData.password}
               onChange={(e) => handleChange("password", e.target.value)}
               required
-              disabled={isLoading}
+              disabled={isLoading || isGoogleLoading}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? "register-password-error" : "register-password-hint"}
             />
@@ -301,6 +331,7 @@ export default function RegisterForm() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
+              disabled={isLoading || isGoogleLoading}
               className="ml-1 shrink-0 text-base-content/60 transition hover:text-primary focus:text-primary focus:outline-none"
             >
               {showPassword ? (
@@ -322,7 +353,7 @@ export default function RegisterForm() {
         </div>
 
         {/* Submit button */}
-        <button type="submit" disabled={isLoading} className="btn btn-primary mt-2 w-full">
+        <button type="submit" disabled={isLoading || isGoogleLoading} className="btn btn-primary mt-2 w-full">
           {isLoading ? (
             <>
               <span className="loading loading-spinner loading-sm" aria-hidden="true" />
@@ -337,17 +368,28 @@ export default function RegisterForm() {
       {/* Divider */}
       <div className="divider my-5 text-xs text-muted">OR</div>
 
-      {/* Google placeholder button (disabled for now) */}
+      {/* Google sign-up button */}
       <button
         type="button"
-        disabled
-        title="Google registration is not available yet"
-        className="btn btn-outline w-full border-base-300 text-base-content disabled:cursor-not-allowed disabled:opacity-60"
+        onClick={handleGoogleSignUp}
+        disabled={isLoading || isGoogleLoading}
+        className="btn btn-outline w-full border-base-300 text-base-content"
       >
-        <FcGoogle className="h-5 w-5" aria-hidden="true" />
-        Register with Google
+        {isGoogleLoading ? (
+          <>
+            <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+            Connecting to Google...
+          </>
+        ) : (
+          <>
+            <FcGoogle className="h-5 w-5" aria-hidden="true" />
+            Register with Google
+          </>
+        )}
       </button>
-      <p className="mt-2 text-center text-xs text-muted">Google registration is coming soon.</p>
+      <p className="mt-2 text-center text-xs text-muted">
+        You&apos;ll be redirected to Google to continue safely.
+      </p>
 
       {/* Login link */}
       <p className="mt-6 text-center text-sm text-muted">

@@ -87,6 +87,7 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
   const [formError, setFormError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   function handleChange(field: keyof FormValues, value: string) {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -99,9 +100,37 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
     });
   }
 
+  async function handleGoogleSignIn() {
+    if (isLoading || isGoogleLoading) return;
+
+    setFormError("");
+    setIsGoogleLoading(true);
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: callbackUrl,
+        errorCallbackURL: "/login",
+      });
+
+      // BetterAuth usually redirects to Google. If it returns an error instead,
+      // show it and let the user try again.
+      if (error) {
+        const message = error.message || "Google login failed. Please try again.";
+        setFormError(message);
+        toast.error(message);
+        setIsGoogleLoading(false);
+      }
+    } catch {
+      const message = "Google login failed. Please check your internet connection and try again.";
+      setFormError(message);
+      toast.error(message);
+      setIsGoogleLoading(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isLoading) return;
+    if (isLoading || isGoogleLoading) return;
 
     setFormError("");
     const validationErrors = validateForm(formData);
@@ -179,7 +208,7 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
               value={formData.email}
               onChange={(e) => handleChange("email", e.target.value)}
               required
-              disabled={isLoading}
+              disabled={isLoading || isGoogleLoading}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? "login-email-error" : undefined}
             />
@@ -206,7 +235,7 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
               value={formData.password}
               onChange={(e) => handleChange("password", e.target.value)}
               required
-              disabled={isLoading}
+              disabled={isLoading || isGoogleLoading}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? "login-password-error" : undefined}
             />
@@ -214,6 +243,7 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
+              disabled={isLoading || isGoogleLoading}
               className="ml-1 shrink-0 text-base-content/60 transition hover:text-primary focus:text-primary focus:outline-none"
             >
               {showPassword ? (
@@ -236,7 +266,7 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
         </div>
 
         {/* Submit button */}
-        <button type="submit" disabled={isLoading} className="btn btn-primary mt-2 w-full">
+        <button type="submit" disabled={isLoading || isGoogleLoading} className="btn btn-primary mt-2 w-full">
           {isLoading ? (
             <>
               <span className="loading loading-spinner loading-sm" aria-hidden="true" />
@@ -251,17 +281,28 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
       {/* Divider */}
       <div className="divider my-5 text-xs text-muted">OR</div>
 
-      {/* Google placeholder button (disabled for now) */}
+      {/* Google sign-in button */}
       <button
         type="button"
-        disabled
-        title="Google login is not available yet"
-        className="btn btn-outline w-full border-base-300 text-base-content disabled:cursor-not-allowed disabled:opacity-60"
+        onClick={handleGoogleSignIn}
+        disabled={isLoading || isGoogleLoading}
+        className="btn btn-outline w-full border-base-300 text-base-content"
       >
-        <FcGoogle className="h-5 w-5" aria-hidden="true" />
-        Continue with Google
+        {isGoogleLoading ? (
+          <>
+            <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+            Connecting to Google...
+          </>
+        ) : (
+          <>
+            <FcGoogle className="h-5 w-5" aria-hidden="true" />
+            Continue with Google
+          </>
+        )}
       </button>
-      <p className="mt-2 text-center text-xs text-muted">Google login is coming soon.</p>
+      <p className="mt-2 text-center text-xs text-muted">
+        You&apos;ll be redirected to Google to sign in safely.
+      </p>
 
       {/* Register link */}
       <p className="mt-6 text-center text-sm text-muted">
