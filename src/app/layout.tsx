@@ -28,8 +28,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme="booknook"
+      suppressHydrationWarning
       className={`${inter.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+              if (localStorage.getItem("booknook-theme") === "booknook-dark") {
+                document.documentElement.dataset.theme = "booknook-dark";
+              }
+            } catch {}`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-background font-body text-base-content">
         <Navbar />
         {children}

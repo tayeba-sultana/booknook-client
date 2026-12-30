@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { FaBookOpen, FaUser } from "react-icons/fa";
-import { MdClose, MdMenu } from "react-icons/md";
+import { MdClose, MdMenu, MdLightMode, MdDarkMode } from "react-icons/md";
 import { authClient } from "@/lib/auth-client";
 
 const publicLinks = [
@@ -18,6 +18,32 @@ const privateLinks = [
   { href: "/my-books", label: "My Books" },
   { href: "/my-borrows", label: "My Borrows" },
 ];
+
+function ThemeToggle() {
+  function toggleTheme() {
+    const root = document.documentElement;
+    const next = root.dataset.theme === "booknook-dark" ? "booknook" : "booknook-dark";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("booknook-theme", next);
+    } catch {
+      // Storage can be blocked. Keep the theme for this visit.
+    }
+  }
+
+  return (
+    <button type="button" className="btn btn-circle btn-ghost text-primary" onClick={toggleTheme}>
+      <span className="show-moon">
+        <MdDarkMode size={21} aria-hidden="true" />
+        <span className="sr-only">Switch to dark theme</span>
+      </span>
+      <span className="show-sun">
+        <MdLightMode size={21} aria-hidden="true" />
+        <span className="sr-only">Switch to light theme</span>
+      </span>
+    </button>
+  );
+}
 
 export default function Navbar() {
   const router = useRouter();
@@ -96,7 +122,7 @@ export default function Navbar() {
         </div>
 
         {/* Desktop navigation links */}
-        <nav className="navbar-center hidden md:flex" aria-label="Main navigation">
+        <nav className="navbar-center hidden lg:flex" aria-label="Main navigation">
           <ul className="menu menu-horizontal gap-1 px-0">
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -113,7 +139,8 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop auth area */}
-        <div className="navbar-end hidden gap-2 md:flex">
+        <div className="navbar-end hidden gap-2 lg:flex">
+          <ThemeToggle />
           {isPending ? (
             // Placeholder while session loads to avoid flashing guest buttons.
             <div
@@ -196,7 +223,8 @@ export default function Navbar() {
         </div>
 
         {/* Mobile hamburger button */}
-        <div className="navbar-end md:hidden">
+        <div className="navbar-end lg:hidden">
+          <ThemeToggle />
           <button
             type="button"
             className="btn btn-ghost btn-square text-primary"
@@ -221,7 +249,7 @@ export default function Navbar() {
       {isMenuOpen && (
         <nav
           id="mobile-menu"
-          className="border-t border-base-300 bg-base-100 px-4 py-4 md:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-base-300 bg-base-100 px-4 py-4 lg:hidden"
           aria-label="Mobile navigation"
         >
           <ul className="menu gap-1 p-0">

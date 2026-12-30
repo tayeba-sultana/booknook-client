@@ -36,12 +36,12 @@ export default function ExploreCategories() {
     >
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4A373] sm:text-sm">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent sm:text-sm">
             FIND YOUR NEXT FAVORITE
           </p>
           <h2
             id="explore-categories-heading"
-            className="mt-3 font-heading text-3xl font-bold text-[#24483D] sm:text-4xl lg:text-5xl"
+            className="mt-3 font-heading text-3xl font-bold text-primary sm:text-4xl lg:text-5xl"
           >
             Explore by Category
           </h2>
@@ -59,15 +59,15 @@ export default function ExploreCategories() {
               <li key={category}>
                 <Link
                   href={`/books?category=${encodeURIComponent(category)}`}
-                  className="category-card group flex h-full min-h-[172px] flex-col items-center justify-center rounded-2xl border border-base-300 bg-base-100 px-3 py-6 text-center shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#D4A373]/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24483D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F0] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-[200px] sm:px-4 sm:py-8"
+                  className="category-card group flex h-full min-h-[172px] flex-col items-center justify-center rounded-2xl border border-base-300 bg-base-100 px-3 py-6 text-center shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#D4A373]/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-base-200 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-[200px] sm:px-4 sm:py-8"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#24483D]/10 text-[#24483D] transition-colors duration-200 group-hover:bg-[#24483D] group-hover:text-[#FAF7F0] motion-reduce:transition-none sm:h-14 sm:w-14">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-content motion-reduce:transition-none sm:h-14 sm:w-14">
                     <Icon
                       className="h-6 w-6 sm:h-7 sm:w-7"
                       aria-hidden="true"
                     />
                   </span>
-                  <h3 className="mt-4 font-heading text-base font-bold text-[#24483D] sm:text-lg">
+                  <h3 className="mt-4 font-heading text-base font-bold text-primary sm:text-lg">
                     {category}
                   </h3>
                   <p className="mt-1.5 text-xs leading-snug text-muted sm:text-sm">

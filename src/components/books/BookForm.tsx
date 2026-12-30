@@ -48,7 +48,7 @@ export default function BookForm({ reader, book, saved, action }: {
       </select></label>
       <label>Total copies<input required type="number" name="totalCopies" min={book ? Math.max(1, book.totalCopies - book.availableCopies) : 1}
         max={Number.MAX_SAFE_INTEGER} defaultValue={book?.totalCopies ?? 1} className="input w-full" /></label>
-      <div className="flex items-center gap-3 sm:col-span-2">
+      <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
         {book && <Cover src={book.image} title={book.title} size="h-20 w-14" />}
         <label className="flex-1">{book ? "Replace cover (optional)" : "Book cover"}
           <input required={!book} type="file" name="image" accept="image/jpeg,image/png,image/webp" className="file-input w-full" />
@@ -57,7 +57,7 @@ export default function BookForm({ reader, book, saved, action }: {
       </div>
       <label className="sm:col-span-2">Description<textarea required name="description" rows={4} defaultValue={book?.description} className="textarea w-full" /></label>
       <ReaderFields reader={reader} />
-      {action?.errorText && <p role="alert" className="text-red-800 sm:col-span-2">{action.errorText}</p>}
+      {action?.errorText && <p role="alert" className="text-error sm:col-span-2">{action.errorText}</p>}
       <div className="sm:col-span-2"><ActionButton busy={busy}>{book ? "Save Changes" : "Add Book"}</ActionButton></div>
     </fieldset>
   </form>;

@@ -259,8 +259,8 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
             </p>
           )}
           <div className="mt-2 text-right">
-            <span className="text-sm text-muted" aria-disabled="true" title="Password reset is not available yet">
-              Forgot password? (coming soon)
+            <span className="text-sm text-muted" aria-disabled="true" title="Password reset is unavailable">
+              Forgot Password?
             </span>
           </div>
         </div>

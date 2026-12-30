@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col bg-background">
+    <main className="home flex flex-1 flex-col bg-background">
       <HeroBanner />
       <section className="library">
         <h2>Latest Books</h2>

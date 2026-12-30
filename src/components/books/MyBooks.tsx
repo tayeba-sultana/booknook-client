@@ -21,7 +21,7 @@ function Manage({ book, reader, close, refresh, edit }: {
   return <Modal title={edit ? "Edit Book" : "Delete Book"} close={close} busy={action.busy}>
     {edit ? <BookForm book={book} reader={reader} saved={saved} action={action} /> : <>
       <p>Delete “{book.title}” from the catalog? This cannot be undone.</p>
-      {action.errorText && <p role="alert" className="text-red-800">{action.errorText}</p>}
+      {action.errorText && <p role="alert" className="text-error">{action.errorText}</p>}
       <button className="btn btn-error" disabled={action.busy} onClick={() => action.run(async () => {
         await api.auth.delete("/books/" + book._id);
         toast.success("Book deleted.");
@@ -40,7 +40,7 @@ export default function MyBooks({ reader }: { reader: Reader }) {
           <p>{book.availableCopies} of {book.totalCopies} available</p>
           <div className="grid grid-cols-2 gap-3">
             <button className="btn btn-outline btn-primary" onClick={() => select({ book, edit: true })}>Edit</button>
-            <button className="btn btn-outline text-red-800" onClick={() => select({ book, edit: false })}>Delete</button>
+            <button className="btn btn-outline btn-error" onClick={() => select({ book, edit: false })}>Delete</button>
           </div>
         </BookCard>)}
       </div>
