@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BookNook
 
-## Getting Started
+[Visit BookNook](https://booknook-client-nine-lilac.vercel.app)
 
-First, run the development server:
+BookNook is a community library where readers share books and borrow copies for seven days.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Browse the six newest additions on the homepage.
+- Search by title or author and filter the catalog by eight categories.
+- Sign in with email and password or Google and return to the requested private page.
+- Upload book covers through an authenticated server route.
+- Edit your listings, adjust copy counts and confirm deletions in My Books.
+- Check availability and owner details before borrowing a copy.
+- Track return dates and return books from My Borrows.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Technologies
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js App Router, TypeScript, React, Tailwind CSS, DaisyUI, Better Auth, MongoDB, JWT, ImgBB, React Toastify, React Icons and Swiper. A separate Express API manages books and loans.
 
-## Learn More
+## Local setup
 
-To learn more about Next.js, take a look at the following resources:
+1. Install Node.js 24 and npm. Use MongoDB Atlas or a replica set that supports transactions.
+2. Run `npm ci` in the client directory. Create an untracked `.env.local` using the table below.
+3. In the sibling `booknook-server` directory, run `npm ci`. Configure its `.env` with `MONGODB_URI`, `DB_NAME`, the same `BETTER_AUTH_URL` and `JWT_AUDIENCE` set to `booknook-api`. Run `npm start` on the default port 5000.
+4. Register `http://localhost:3000/api/auth/callback/google` as a Google OAuth redirect URI. For production, register the corresponding HTTPS callback.
+5. Run `npm run dev` in the client directory and open [BookNook locally](http://localhost:3000).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Client variable | Purpose |
+| --- | --- |
+| NEXT_PUBLIC_API_URL | Express API origin, locally `http://localhost:5000` |
+| MONGODB_URI | MongoDB connection string for Better Auth |
+| DB_NAME | Authentication database name |
+| BETTER_AUTH_URL | Client origin, locally `http://localhost:3000` |
+| BETTER_AUTH_SECRET | Stable random secret for Better Auth |
+| GOOGLE_CLIENT_ID | Google web OAuth client ID |
+| GOOGLE_CLIENT_SECRET | Matching OAuth secret |
+| IMGBB_API_KEY | Server-only key for new and replacement covers |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Get a key from [ImgBB](https://api.imgbb.com/), add it as `IMGBB_API_KEY` in `.env.local` and restart the dev server. In Vercel, add the same variable under Project Settings → Environment Variables for the target environments and redeploy. Never prefix this key with `NEXT_PUBLIC_`. Covers must be JPEG, PNG or WebP files up to 4 MB.
 
-## Deploy on Vercel
+## Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npx tsc --noEmit`, `npm run lint` and `npm run build` in sequence. Use `npm start` in the client directory to serve the production build.
