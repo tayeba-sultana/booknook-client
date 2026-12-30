@@ -1,25 +1,15 @@
-import type { Metadata } from "next";
 import { requireAuth } from "@/lib/require-auth";
+import BookForm from "@/components/books/BookForm";
 
-export const metadata: Metadata = {
-  title: "Add Book | BookNook",
-  description: "Add a new book to your BookNook collection.",
-};
+export const metadata = { title: "Add Book | BookNook" };
 
-export default async function AddBookPage() {
-  await requireAuth("/add-book");
+export default async function Page() {
+  const { user } = await requireAuth("/add-book");
 
-  return (
-    <main className="flex flex-1 items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
-      <div className="card w-full max-w-2xl border border-base-300 bg-base-100 p-8 text-center shadow-sm sm:p-12">
-        <span className="badge badge-soft badge-primary mb-4">Coming soon</span>
-        <h1 className="font-heading text-3xl font-bold text-primary sm:text-4xl">
-          Add Book
-        </h1>
-        <p className="mx-auto mt-4 max-w-md text-base text-muted">
-          Adding books to the BookNook catalog will be available here soon.
-        </p>
-      </div>
-    </main>
-  );
+  return <main className="library">
+    <h1>Add Book</h1>
+    <div className="card mx-auto max-w-3xl border border-base-300 bg-base-100 p-5 shadow-sm sm:p-8">
+      <BookForm reader={{ name: user.name, email: user.email }} />
+    </div>
+  </main>;
 }

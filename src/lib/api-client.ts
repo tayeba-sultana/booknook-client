@@ -257,10 +257,23 @@ async function request<T>(path: string, options: ApiRequestOptions = {}, authent
       referrerPolicy: "no-referrer",
     });
 
-    // Error bodies can echo credentials or other sensitive input.
+    // Only expose known conflict messages. Other bodies could echo sensitive input.
     if (!response.ok) {
+      let message = defaultMessageForStatus(response.status);
+      if (response.status === 409) {
+        const conflict = await response.json().catch(() => null);
+        const known = [
+          "You already borrowed this book",
+          "No copies available",
+          "Return all copies before deleting this book",
+          "Total copies cannot be less than borrowed copies",
+          "Book changed. Refresh and retry",
+          "Book changed or has outstanding copies",
+        ];
+        if (known.includes(conflict?.message)) message = conflict.message;
+      }
       throw new ApiError({
-        message: defaultMessageForStatus(response.status),
+        message,
         status: response.status,
         code: statusToCode(response.status),
       });
