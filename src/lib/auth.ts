@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
+import { jwt } from "better-auth/plugins/jwt";
 import { client, db } from "@/lib/mongodb";
 import { validatePassword } from "@/lib/password";
 
@@ -64,8 +65,30 @@ export const auth = betterAuth({
       }
     }),
   },
-  // Allows server-side auth calls to set session cookies in Next.js
-  plugins: [nextCookies()],
+  plugins: [
+    // Short-lived, asymmetric JWTs for the separate Express API.
+    // Keys are auto-generated and stored in the `jwks` collection; private keys
+    // stay encrypted with BETTER_AUTH_SECRET and only public keys are exposed.
+    jwt({
+      jwks: {
+        keyPairConfig: { alg: "EdDSA", crv: "Ed25519" },
+      },
+      jwt: {
+        issuer: process.env.BETTER_AUTH_URL,
+        audience: "booknook-api",
+        expirationTime: "15m",
+        // Only stable identity claims; no password, session token or secrets.
+        definePayload: ({ user }) => ({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+        }),
+        getSubject: ({ user }) => user.id,
+      },
+    }),
+    // Must remain last so server-side auth calls set session cookies in Next.js
+    nextCookies(),
+  ],
 });
 
 function isValidHttpUrl(value: string): boolean {
