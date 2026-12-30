@@ -1,32 +1,11 @@
 import type { Metadata } from "next";
 import LoginForm from "@/components/auth/LoginForm";
+import { getSafeCallbackUrl } from "@/lib/callback-url";
 
 export const metadata: Metadata = {
   title: "Login | BookNook",
   description: "Log in to your BookNook account and continue your reading journey.",
 };
-
-function getSafeCallbackUrl(value: string | string[] | undefined): string {
-  const rawValue = Array.isArray(value) ? value[0] : value;
-  if (!rawValue) return "/";
-
-  // Only allow internal paths like "/books" or "/books/123".
-  // Block external URLs and protocol-relative URLs like "//evil.com".
-  if (!rawValue.startsWith("/") || rawValue.startsWith("//")) {
-    return "/";
-  }
-
-  // Extra safety: make sure the value stays an internal path after URL parsing.
-  try {
-    const parsed = new URL(rawValue, "https://booknook.local");
-    if (parsed.origin !== "https://booknook.local") {
-      return "/";
-    }
-    return `${parsed.pathname}${parsed.search}${parsed.hash}` || "/";
-  } catch {
-    return "/";
-  }
-}
 
 export default async function LoginPage({
   searchParams,
