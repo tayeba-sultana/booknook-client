@@ -12,8 +12,6 @@
 ![Express](https://img.shields.io/badge/Express-333333?style=flat-square&logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-00684A?style=flat-square&logo=mongodb&logoColor=white)
 
-**Assignment B14-A8-Cat_Ron**
-
 </div>
 
 ## Project overview
