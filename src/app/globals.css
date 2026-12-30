@@ -72,3 +72,60 @@
     font-family: var(--font-playfair-display), ui-serif, Georgia, serif;
   }
 }
+
+/* BookNook hero banner Swiper styling */
+.hero-swiper .swiper-pagination-bullets {
+  bottom: 18px;
+}
+
+.hero-swiper .swiper-pagination-bullet {
+  width: 10px;
+  height: 10px;
+  background: #faf7f0;
+  opacity: 0.55;
+  transition: width 200ms ease, background-color 200ms ease, opacity 200ms ease;
+}
+
+.hero-swiper .swiper-pagination-bullet-active {
+  width: 28px;
+  border-radius: 9999px;
+  background: #d4a373;
+  opacity: 1;
+}
+
+/* Swiper navigation arrows: hidden on mobile, visible on md and up. */
+.hero-swiper .swiper-button-prev,
+.hero-swiper .swiper-button-next {
+  display: none;
+  --swiper-navigation-size: 18px;
+  --swiper-navigation-color: #faf7f0;
+  --swiper-navigation-sides-offset: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  border: 1px solid rgba(250, 247, 240, 0.4);
+  background: rgba(36, 72, 61, 0.75);
+  backdrop-filter: blur(4px);
+  transition: background-color 200ms ease;
+}
+
+.hero-swiper .swiper-button-prev:hover,
+.hero-swiper .swiper-button-next:hover {
+  background: #24483d;
+}
+
+@media (min-width: 768px) {
+  .hero-swiper .swiper-button-prev,
+  .hero-swiper .swiper-button-next {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-swiper .swiper-wrapper,
+  .hero-swiper .swiper-slide,
+  .hero-swiper .swiper-pagination-bullet {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
