@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HeroBanner from "@/components/home/HeroBanner";
+import ExploreCategories from "@/components/home/ExploreCategories";
 
 export const metadata: Metadata = {
   title: "BookNook | Your Next Chapter Starts Here",
@@ -11,6 +12,8 @@ export default function Home() {
   return (
     <main className="flex flex-1 flex-col bg-background">
       <HeroBanner />
+      {/* Latest Books will be inserted here later. */}
+      <ExploreCategories />
     </main>
   );
 }
