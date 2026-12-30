@@ -124,7 +124,11 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-swiper .swiper-wrapper,
   .hero-swiper .swiper-slide,
-  .hero-swiper .swiper-pagination-bullet {
+  .hero-swiper .swiper-pagination-bullet,
+  .category-card,
+  .category-card *,
+  .how-it-works-card,
+  .how-it-works-card * {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
   }
